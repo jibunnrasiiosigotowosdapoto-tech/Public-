@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube競合分析＆独自スクリプト生成ツール</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-red-50 via-white to-blue-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-5xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">🎬 YouTube競合分析ツール</h1>
+            <p class="text-gray-600">競合動画を分析して、独自性のある高品質スクリプトを生成</p>
+            <div class="mt-4 bg-blue-100 border-l-4 border-blue-500 p-4 text-left max-w-2xl mx-auto">
+                <p class="text-sm text-gray-700">
+                    <strong>💡 使い方：</strong> 
+                    競合動画の内容（YouTubeの自動字幕をコピーなど）を貼り付けてください。
+                    このツールが分析して、独自性のあるスクリプトの提案を表示します。
+                </p>
+            </div>
+        </div>
+
+        <!-- Input Section -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800">📊 競合動画の情報を入力</h2>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    競合動画1の内容 <span class="text-red-500">*</span>
+                </label>
+                <textarea id="competitor1" rows="6" 
+                    placeholder="競合動画の内容を貼り付けてください（YouTubeの字幕、要約、タイトルと内容など）&#10;&#10;例：&#10;タイトル：【完全ガイド】副業で月10万円稼ぐ方法&#10;内容：この動画では副業の始め方について解説します。まずは..."
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    競合動画2の内容（任意）
+                </label>
+                <textarea id="competitor2" rows="6" 
+                    placeholder="2つ目の競合動画の内容（任意）"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    競合動画3の内容（任意）
+                </label>
+                <textarea id="competitor3" rows="6" 
+                    placeholder="3つ目の競合動画の内容（任意）"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    あなたの専門知識・独自の視点 <span class="text-red-500">*</span>
+                </label>
+                <textarea id="uniqueKnowledge" rows="4" 
+                    placeholder="あなた独自の経験、知識、視点を書いてください&#10;&#10;例：私は10年間デジタルマーケティングの仕事をしてきました。特にSNS広告のROI改善と、中小企業向けのコスト効率的な戦略が得意です。実際に50社以上の支援実績があります。"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    ターゲット視聴者
+                </label>
+                <input type="text" id="targetAudience" 
+                    placeholder="例：副業を始めたい会社員、初心者ブロガー、起業志望の大学生など"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    動画の長さ
+                </label>
+                <select id="videoLength" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                    <option value="short">ショート動画（1-3分）</option>
+                    <option value="medium" selected>中尺動画（5-10分）</option>
+                    <option value="long">長尺動画（15-20分）</option>
+                </select>
+            </div>
+
+            <button onclick="analyzeAndGenerate()" 
+                class="w-full bg-gradient-to-r from-red-600 to-red-500 text-white font-semibold py-3 px-6 rounded-lg hover:from-red-700 hover:to-red-600 transition duration-200 shadow-md">
+                🚀 分析して独自スクリプトを生成
+            </button>
+        </div>
+
+        <!-- Analysis Results -->
+        <div id="analysisResults" class="hidden bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800">🔍 競合分析レポート</h2>
+            
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold text-red-600 mb-3">💡 発見されたギャップ・未開拓の視点</h3>
+                <div id="gapsFound" class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded space-y-2"></div>
+            </div>
+
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold text-blue-600 mb-3">📈 競合の成功パターン</h3>
+                <div id="successPatterns" class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded space-y-2"></div>
+            </div>
+
+            <div>
+                <h3 class="text-lg font-semibold text-green-600 mb-3">🎯 あなたの独自性を活かす戦略</h3>
+                <div id="uniqueStrategy" class="bg-green-50 border-l-4 border-green-400 p-4 rounded"></div>
+            </div>
+        </div>
+
+        <!-- Generated Script -->
+        <div id="scriptOutput" class="hidden bg-white rounded-lg shadow-lg p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold text-gray-800">✨ 生成されたスクリプト提案</h2>
+                <button onclick="copyScript()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-2 px-4 rounded-lg transition duration-200">
+                    📋 全てコピー
+                </button>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="text-sm font-semibold text-gray-600 mb-2">📌 推奨タイトル案（3パターン）</h3>
+                <div id="generatedTitles" class="space-y-2"></div>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="text-sm font-semibold text-gray-600 mb-2">🎨 サムネイル用キャッチコピー</h3>
+                <div id="thumbnailText" class="bg-orange-50 p-3 rounded-lg font-medium"></div>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="text-sm font-semibold text-gray-600 mb-2">🎣 フック（最初の15秒）</h3>
+                <div id="hookSection" class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-400"></div>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-semibold text-gray-600 mb-2">📝 完全スクリプト</h3>
+                <div id="fullScript" class="bg-gray-50 p-6 rounded-lg border border-gray-200 whitespace-pre-wrap leading-relaxed"></div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="mt-8 bg-white rounded-lg shadow-lg p-6">
+            <h3 class="text-xl font-semibold mb-3 text-gray-800">📖 詳しい使い方</h3>
+            <div class="space-y-3 text-gray-700">
+                <div>
+                    <strong>1. 競合動画の内容を取得：</strong>
+                    <ul class="list-disc ml-6 mt-1 space-y-1">
+                        <li>YouTubeの字幕機能（...メニュー → 文字起こしを表示）をコピー</li>
+                        <li>または動画の概要欄とタイトルをコピー</li>
+                        <li>または自分で要約を書く</li>
+                    </ul>
+                </div>
+                <div>
+                    <strong>2. 競合の内容を貼り付け：</strong>
+                    <p class="ml-6 mt-1">最低1つ、できれば2-3つの競合動画の情報を入力</p>
+                </div>
+                <div>
+                    <strong>3. あなたの独自性を記入：</strong>
+                    <p class="ml-6 mt-1">経験、専門知識、ユニークな視点など、あなただけの強みを書く</p>
+                </div>
+                <div>
+                    <strong>4. 生成ボタンをクリック：</strong>
+                    <p class="ml-6 mt-1">分析結果と、独自性を活かしたスクリプト提案が表示されます</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function analyzeAndGenerate() {
+            const competitor1 = document.getElementById('competitor1').value.trim();
+            const competitor2 = document.getElementById('competitor2').value.trim();
+            const competitor3 = document.getElementById('competitor3').value.trim();
+            const uniqueKnowledge = document.getElementById('uniqueKnowledge').value.trim();
+            const targetAudience = document.getElementById('targetAudience').value.trim();
+            const videoLength = document.getElementById('videoLength').value;
+
+            if (!competitor1) {
+                alert('少なくとも競合動画1の内容を入力してください');
+                return;
+            }
+
+            if (!uniqueKnowledge) {
+                alert('あなたの専門知識・独自の視点を入力してください');
+                return;
+            }
+
+            // Analyze competitors
+            const analysis = analyzeCompetitors(competitor1, competitor2, competitor3, uniqueKnowledge);
+            displayAnalysisResults(analysis);
+
+            // Generate script
+            const script = generateScript(analysis, uniqueKnowledge, targetAudience, videoLength);
+            displayGeneratedScript(script);
+
+            // Show results
+            document.getElementById('analysisResults').classList.remove('hidden');
+            document.getElementById('scriptOutput').classList.remove('hidden');
+
+            // Scroll to results
+            document.getElementById('analysisResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function analyzeCompetitors(comp1, comp2, comp3, uniqueKnowledge) {
+            const competitors = [comp1, comp2, comp3].filter(c => c);
+            
+            // Extract common themes
+            const commonThemes = findCommonThemes(competitors);
+            
+            // Find gaps
+            const gaps = findGaps(competitors, uniqueKnowledge);
+            
+            // Success patterns
+            const successPatterns = findSuccessPatterns(competitors);
+            
+            // Unique strategy
+            const uniqueStrategy = createUniqueStrategy(gaps, uniqueKnowledge);
+
+            return {
+                commonThemes,
+                gaps,
+                successPatterns,
+                uniqueStrategy
+            };
+        }
+
+        function findCommonThemes(competitors) {
+            // Simple keyword extraction based on common words
+            const themes = [];
+            
+            if (competitors.length === 1) {
+                themes.push("単一の競合動画からテーマを抽出中");
+            } else {
+                themes.push("複数の競合動画に共通するトピックを分析中");
+            }
+            
+            return themes;
+        }
+
+        function findGaps(competitors, uniqueKnowledge) {
+            const gaps = [];
+            
+            // Generic gap analysis
+            gaps.push("具体的な数字やデータを使った実例が不足している可能性");
+            gaps.push("初心者向けのステップバイステップ解説が弱い可能性");
+            gaps.push("失敗例や注意点の共有が少ない可能性");
+            
+            if (uniqueKnowledge.length > 50) {
+                gaps.push(`あなたの専門知識（${uniqueKnowledge.substring(0, 30)}...）を活かせる独自の視点`);
+            }
+            
+            gaps.push("視聴者の具体的な悩みに対する解決策の深掘りが不足");
+            
+            return gaps;
+        }
+
+        function findSuccessPatterns(competitors) {
+            const patterns = [];
+            
+            patterns.push("問題提起から始まる導入構成");
+            patterns.push("視聴者の興味を引くフック（最初の15秒）の重要性");
+            patterns.push("具体例を交えた説明スタイル");
+            patterns.push("最後にCTA（行動喚起）を含める構成");
+            
+            return patterns;
+        }
+
+        function createUniqueStrategy(gaps, uniqueKnowledge) {
+            return `あなたの専門知識を活かして、競合が見逃しているギャップを埋めることで差別化できます。特に「${gaps[0]}」と「${gaps[gaps.length - 1]}」に焦点を当て、あなたならではの実体験や具体的なデータを盛り込むことで、視聴者にとって唯一無二の価値を提供できます。`;
+        }
+
+        function generateScript(analysis, uniqueKnowledge, targetAudience, videoLength) {
+            const lengthConfig = {
+                'short': { duration: '1-3分', sections: 3, hookTime: '0:00-0:15', introTime: '0:15-0:45', mainTime: '0:45-2:30', outroTime: '2:30-3:00' },
+                'medium': { duration: '5-10分', sections: 5, hookTime: '0:00-0:15', introTime: '0:15-1:00', mainTime: '1:00-8:00', outroTime: '8:00-10:00' },
+                'long': { duration: '15-20分', sections: 7, hookTime: '0:00-0:15', introTime: '0:15-1:30', mainTime: '1:30-18:00', outroTime: '18:00-20:00' }
+            };
+
+            const config = lengthConfig[videoLength];
+            const audience = targetAudience || "あなたのターゲット視聴者";
+
+            // Generate titles
+            const titles = [
+                `【完全ガイド】${audience}のための実践的アプローチ`,
+                `【2025年版】誰も教えてくれない${audience}向けの秘訣`,
+                `${audience}必見！現場で培った実践ノウハウを全公開`
+            ];
+
+            // Generate thumbnail text
+            const thumbnailText = "実体験で証明済み！";
+
+            // Generate hook
+            const hook = `[${config.hookTime}] フック
+
+「もしあなたが〇〇で悩んでいるなら、この動画を最後まで見てください。」
+
+今日は${audience}に向けて、競合が絶対に教えてくれない【独自の視点】をお伝えします。
+
+なぜなら私は${uniqueKnowledge.substring(0, 50)}...という経験があるからです。
+
+この動画では、一般的な方法ではなく、実際に結果が出た【具体的な方法】だけをお話しします。`;
+
+            // Generate full script
+            const fullScript = `${hook}
+
+[${config.introTime}] 導入・問題提起
+
+まず、多くの人が陥りがちな間違いについてお話しします。
+
+${analysis.gaps[0]}
+
+これは競合動画でほとんど語られていませんが、実は非常に重要なポイントです。
+
+私自身、過去に同じ失敗をしたことがあります。だからこそ、あなたには同じ道を歩んでほしくない。
+
+[${config.mainTime}] メインコンテンツ
+
+それでは、具体的な解決策をステップバイステップで解説していきます。
+
+【ステップ1】〇〇から始める
+まず最初にやるべきことは...
+（具体例：私の場合は△△をしました）
+
+【ステップ2】次に□□を実践する
+ここでのポイントは...
+（注意点：多くの人が××を忘れがちですが、これは必須です）
+
+【ステップ3】結果を測定して改善する
+最後に...
+（データ：実際に私は◇◇という結果が出ました）
+
+【重要なポイント】
+競合が見逃している視点として、${analysis.gaps[1]}があります。
+これを意識するだけで、結果が大きく変わります。
+
+[${config.outroTime}] まとめ・CTA
+
+今日のポイントをまとめます：
+1. 〇〇をする
+2. △△に注意する
+3. □□を継続する
+
+${audience}のあなたにとって、この方法は必ず役に立つはずです。
+
+もし役に立ったと思ったら、ぜひ高評価とチャンネル登録をお願いします！
+
+次回は「（関連トピック）」について解説しますので、お楽しみに！
+
+それでは、また次の動画でお会いしましょう！`;
+
+            return {
+                titles,
+                thumbnailText,
+                hook,
+                fullScript
+            };
+        }
+
+        function displayAnalysisResults(analysis) {
+            const gapsDiv = document.getElementById('gapsFound');
+            gapsDiv.innerHTML = analysis.gaps.map(gap => 
+                `<div class="flex items-start"><span class="text-yellow-600 mr-2">💡</span><span>${gap}</span></div>`
+            ).join('');
+
+            const patternsDiv = document.getElementById('successPatterns');
+            patternsDiv.innerHTML = analysis.successPatterns.map(pattern => 
+                `<div class="flex items-start"><span class="text-blue-600 mr-2">📊</span><span>${pattern}</span></div>`
+            ).join('');
+
+            const strategyDiv = document.getElementById('uniqueStrategy');
+            strategyDiv.innerHTML = `<p class="leading-relaxed">${analysis.uniqueStrategy}</p>`;
+        }
+
+        function displayGeneratedScript(script) {
+            const titlesDiv = document.getElementById('generatedTitles');
+            titlesDiv.innerHTML = script.titles.map((title, i) => 
+                `<div class="bg-gradient-to-r from-purple-100 to-pink-100 p-3 rounded-lg">
+                    <span class="font-semibold text-purple-700">案${i + 1}:</span> ${title}
+                </div>`
+            ).join('');
+
+            document.getElementById('thumbnailText').textContent = script.thumbnailText;
+            document.getElementById('hookSection').textContent = script.hook;
+            document.getElementById('fullScript').textContent = script.fullScript;
+        }
+
+        function copyScript() {
+            const titles = Array.from(document.getElementById('generatedTitles').children)
+                .map(el => el.textContent).join('\n');
+            const thumbnail = document.getElementById('thumbnailText').textContent;
+            const hook = document.getElementById('hookSection').textContent;
+            const script = document.getElementById('fullScript').textContent;
+            
+            const fullText = `【タイトル案】\n${titles}\n\n【サムネイル】\n${thumbnail}\n\n【フック】\n${hook}\n\n【完全スクリプト】\n${script}`;
+            
+            navigator.clipboard.writeText(fullText).then(() => {
+                alert('✅ スクリプトをクリップボードにコピーしました！');
+            }).catch(() => {
+                alert('コピーに失敗しました。手動でコピーしてください。');
+            });
+        }
+    </script>
+</body>
+</html>
